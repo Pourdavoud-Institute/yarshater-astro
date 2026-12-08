@@ -3,6 +3,7 @@ import { formatEventDate, formatEventDetails } from '@lib/utils/formatEvent';
 import type { CollectionEntry } from 'astro:content';
 import RichTextBlocks from '@components/richText/RichTextBlocks.astro';
 import SanityImage from '@components/SanityImage.astro';
+import { buildCollectionSlug } from '@lib/utils/buildCollectionSlug';
 
 interface Props {
     event: CollectionEntry<'events'>;
@@ -21,18 +22,19 @@ if (event.data.tags.length > 0) {
 
 <article class:list={['event-preview-list', tagList]} data-event-id={event.id}>
     <div class="text-wrapper | flow" data-tempo="allegro">
-        {
-            event.data.categories.length > 0 && (
-                <a
-                    class="tag"
-                    href={`/events/categories${event.data.categories[0].slug}`}
-                >
-                    {event.data.categories[0].title}
-                </a>
-            )
-        }
+        {event.data.categories.length > 0 && (
+            <a
+                class="tag"
+                href={`/events/categories${event.data.categories[0].slug}`}
+            >
+                {event.data.categories[0].title}
+            </a>
+        )}
         <h3 class="title">
-            <a class="title-link" href={event.data.slug}>
+            <a
+                class="title-link"
+                href={buildCollectionSlug('events', event.data.slug)}
+            >
                 {event.data.previewTitle ?? event.data.title}
             </a>
         </h3>
@@ -43,30 +45,29 @@ if (event.data.tags.length > 0) {
             {eventDetails.time && <span>{eventDetails.time}</span>}
             {eventDetails.location && <span>{eventDetails.location}</span>}
         </div>
-        {
-            event.data.preview && event.data.preview.length > 0 && (
-                <RichTextBlocks blocks={event.data.preview} />
-            )
-        }
+        {event.data.preview && event.data.preview.length > 0 && (
+            <RichTextBlocks blocks={event.data.preview} />
+        )}
     </div>
-    <a class="image-wrapper | frame | image-scale-in" href={event.data.slug}>
-        {
-            event.data.image ? (
-                <SanityImage
-                    alt={event.data.image.alt}
-                    aspectRatio={[3, 2]}
-                    source={event.data.image}
-                    width={600}
-                />
-            ) : (
-                <img
-                    alt=""
-                    height={600}
-                    src="/images/pourdavoud-placeholder-landscape.webp"
-                    width={800}
-                />
-            )
-        }
+    <a
+        class="image-wrapper | frame | image-scale-in"
+        href={buildCollectionSlug('events', event.data.slug)}
+    >
+        {event.data.image ? (
+            <SanityImage
+                alt={event.data.image.alt}
+                aspectRatio={[3, 2]}
+                source={event.data.image}
+                width={600}
+            />
+        ) : (
+            <img
+                alt=""
+                height={600}
+                src="/images/pourdavoud-placeholder-landscape.webp"
+                width={800}
+            />
+        )}
         <div class="date-preview">
             <span class="month">{eventDatePreview.month}</span>
             <span class="day">{eventDatePreview.day}</span>

@@ -6,6 +6,7 @@ import RichText from '@components/modules/RichText.astro';
 import ShareLinks from '@components/interactive/ShareLinks.astro';
 import SpeakerBio from '@components/people/SpeakerBio.astro';
 import SpeakerPreview from '@components/people/SpeakerPreview.astro';
+import { buildCollectionSlug } from '@lib/utils/buildCollectionSlug';
 import { format } from '@formkit/tempo';
 import { formatEventDetails } from '@lib/utils/formatEvent';
 import getYouTubeID from 'get-youtube-id';
@@ -61,15 +62,13 @@ const videoThumbnail = `https://img.youtube.com/vi/${videoYoutubeID}/mqdefault.j
                         <h1>{video.data.title}</h1>
                     </div>
                     <div class="details">
-                        {
-                            video.data.eventFiltersRef.length > 0 && (
-                                <span>
-                                    <strong>
-                                        {video.data.eventFiltersRef[0].title}
-                                    </strong>
-                                </span>
-                            )
-                        }
+                        {video.data.eventFiltersRef.length > 0 && (
+                            <span>
+                                <strong>
+                                    {video.data.eventFiltersRef[0].title}
+                                </strong>
+                            </span>
+                        )}
                         <span>{format(video.data.date, 'MMM D, YYYY')}</span>
                     </div>
                 </header>
@@ -77,89 +76,74 @@ const videoThumbnail = `https://img.youtube.com/vi/${videoYoutubeID}/mqdefault.j
                     class="video-wrapper"
                     data-pagefind-meta={`image_alt[title], image:${videoThumbnail}`}
                 >
-                    <lite-youtube videoid={videoYoutubeID}
-                        ><a class="lite-youtube-fallback" href={video.data.url}
-                            >Watch on YouTube</a
-                        ></lite-youtube
-                    >
+                    <lite-youtube videoid={videoYoutubeID}>
+                        <a class="lite-youtube-fallback" href={video.data.url}>
+                            Watch on YouTube
+                        </a>
+                    </lite-youtube>
                 </div>
                 <div class="text-wrapper">
-                    {
-                        video.data.richText && (
-                            <section>
-                                <RichText
-                                    module={video.data.richText}
-                                    withPadding={false}
-                                />
-                            </section>
-                        )
-                    }
-                    {
-                        video.data.citation && (
-                            <div class="citation-wrapper">
-                                <h2 class="small-title">Citation</h2>
-                                <p>{video.data.citation}</p>
-                            </div>
-                        )
-                    }
-                    {
-                        videoSpeakers.length > 0 && (
-                            <section>
-                                <SpeakerBio speakers={videoSpeakers} />
-                            </section>
-                        )
-                    }
+                    {video.data.richText && (
+                        <section>
+                            <RichText
+                                module={video.data.richText}
+                                withPadding={false}
+                            />
+                        </section>
+                    )}
+                    {video.data.citation && (
+                        <div class="citation-wrapper">
+                            <h2 class="small-title">Citation</h2>
+                            <p>{video.data.citation}</p>
+                        </div>
+                    )}
+                    {videoSpeakers.length > 0 && (
+                        <section>
+                            <SpeakerBio speakers={videoSpeakers} />
+                        </section>
+                    )}
                 </div>
             </div>
             <div class="sidebar-panel">
-                {
-                    videoSpeakers.length > 0 && (
-                        <SpeakerPreview speakers={videoSpeakers} />
-                    )
-                }
-                {
-                    video.data.eventReference.length > 0 && (
-                        <div class="event">
-                            <h2 class="small-title">Associated Event</h2>
-                            <div class="event-list">
-                                {video.data.eventReference.map(
-                                    async (event) => {
-                                        const associatedEvent = await getEntry(
-                                            'events',
-                                            event._id,
-                                        );
-                                        if (associatedEvent) {
-                                            const eventDetails =
-                                                formatEventDetails(
-                                                    associatedEvent.data
-                                                        .details,
-                                                );
-                                            return (
-                                                <div class="event">
-                                                    <a
-                                                        class="title-link"
-                                                        href={
-                                                            associatedEvent.data
-                                                                .slug
-                                                        }
-                                                    >
-                                                        {associatedEvent.data
-                                                            .previewTitle ??
-                                                            associatedEvent.data
-                                                                .title}
-                                                    </a>
-                                                    <p class="date">
-                                                        {eventDetails.date}
-                                                    </p>
-                                                </div>
-                                            );
-                                        }
-                                    },
-                                )}
-                            </div>
+                {videoSpeakers.length > 0 && (
+                    <SpeakerPreview speakers={videoSpeakers} />
+                )}
+                {video.data.eventReference.length > 0 && (
+                    <div class="event">
+                        <h2 class="small-title">Associated Event</h2>
+                        <div class="event-list">
+                            {video.data.eventReference.map(async (event) => {
+                                const associatedEvent = await getEntry(
+                                    'events',
+                                    event._id,
+                                );
+                                if (associatedEvent) {
+                                    const eventDetails = formatEventDetails(
+                                        associatedEvent.data.details,
+                                    );
+                                    return (
+                                        <div class="event">
+                                            <a
+                                                class="title-link"
+                                                href={buildCollectionSlug(
+                                                    'events',
+                                                    associatedEvent.data.slug,
+                                                )}
+                                            >
+                                                {associatedEvent.data
+                                                    .previewTitle ??
+                                                    associatedEvent.data.title}
+                                            </a>
+                                            <p class="date">
+                                                {eventDetails.date}
+                                            </p>
+                                        </div>
+                                    );
+                                }
+                            })}
                         </div>
-                    )
-                }
+                    </div>
+                )}
                 <div>
                     <ShareLinks title={video.data.title} />
                 </div>
@@ -176,9 +160,7 @@ const videoThumbnail = `https://img.youtube.com/vi/${videoYoutubeID}/mqdefault.j
     </div>
 </PageWrapper>
 
-<script
-    src="https://cdn.jsdelivr.net/npm/@justinribeiro/lite-youtube@1/lite-youtube.min.js"
-></script>
+<script src="https://cdn.jsdelivr.net/npm/@justinribeiro/lite-youtube@1/lite-youtube.min.js"></script>
 
 <style>
     .video {

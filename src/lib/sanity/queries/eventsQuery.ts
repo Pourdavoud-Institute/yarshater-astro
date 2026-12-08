@@ -2,7 +2,7 @@ import groq from 'groq';
 import { FEATURED_IMAGE_PROJECTION } from '@lib/sanity/groqFragments/commonProjections';
 import { RICH_TEXT_PROJECTION } from '@lib/sanity/groqFragments/moduleProjections';
 
-export const EVENTS_QUERY = groq`*[_type == "event" && $workspaceID in workspaces[]._ref] | order(eventDetails.date.startDate asc) {
+export const EVENTS_QUERY = groq`*[_type == "event" && $workspaceID in workspaces[]._ref] {
     _id,
     _type,
     title,

@@ -63,7 +63,7 @@ for (let i = 0; i < urlParts.length; i++) {
         switch (collection) {
             case 'events':
                 breadcrumb.title = events.find(
-                    ({ data }) => data.slug == currentHref,
+                    ({ data }) => `/events/${data.slug}` == currentHref,
                 )?.data.title;
                 break;
             case 'eventCategories':
@@ -143,22 +143,18 @@ for (let i = 0; i < urlParts.length; i++) {
 ---
 
 <ul class="breadcrumbs | cluster" data-pagefind-ignore="all">
-    {
-        breadcrumbs.map((breadcrumb, i) => (
-            <li>
-                <a
-                    aria-current={breadcrumb.ariaCurrent}
-                    class="breadcrumb-link"
-                    href={breadcrumb.href}
-                >
-                    {breadcrumb.title}
-                </a>
-                {!(i == breadcrumbs.length - 1) && (
-                    <span class="divider">/</span>
-                )}
-            </li>
-        ))
-    }
+    {breadcrumbs.map((breadcrumb, i) => (
+        <li>
+            <a
+                aria-current={breadcrumb.ariaCurrent}
+                class="breadcrumb-link"
+                href={breadcrumb.href}
+            >
+                {breadcrumb.title}
+            </a>
+            {!(i == breadcrumbs.length - 1) && <span class="divider">/</span>}
+        </li>
+    ))}
 </ul>
 
 <style>
