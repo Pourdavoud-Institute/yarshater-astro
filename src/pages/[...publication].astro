@@ -4,7 +4,7 @@ import Breadcrumbs from '@components/navigation/Breadcrumbs.astro';
 import PageWrapper from '@components/document/PageWrapper.astro';
 import RichTextBlocks from '@components/richText/RichTextBlocks.astro';
 import SanityImage from '@components/SanityImage.astro';
-import {formatBytes} from "@lib/utils/formatBytes";
+import { formatBytes } from '@lib/utils/formatBytes';
 
 export async function getStaticPaths() {
     const publications = await getCollection('publications');
@@ -21,22 +21,33 @@ const { publication } = Astro.props;
 
 const pageNav = [
     {
-        title: "Overview",
-        slug: "overview"
+        title: 'Overview',
+        slug: 'overview',
     },
     {
-        title: "View PDF",
-        slug: "pdf"
+        title: 'View PDF',
+        slug: 'pdf',
     },
     {
-        title: "About the Author",
-        slug: "author"
+        title: 'About the Author',
+        slug: 'author',
     },
     {
         title: 'Sources, Links & Further Readings',
-        slug: 'sources'
-    }
+        slug: 'sources',
+    },
 ];
+
+let pdfSize = 0;
+if (publication.data.pdfLink) {
+    const pdfRes = await fetch(publication.data.pdfLink, {
+        method: 'GET',
+    });
+    if (pdfRes.ok) {
+        const body = await pdfRes.text();
+        pdfSize = body.length;
+    }
+}
 ---
 
 <PageWrapper
@@ -46,52 +57,76 @@ const pageNav = [
     template="publicationsShow"
     title={`${publication.data.title} • Publications`}
 >
-    <Breadcrumbs collection='publications' style="darker" />
+    <Breadcrumbs collection="publications" style="darker" />
     <div class="content-wrapper">
         <div class="with-sidebar">
             <div class="sidebar-panel">
                 <div class="image-wrapper">
-                    {
-                        publication.data.image ? (
-                            <SanityImage
-                                alt={publication.data.title}
-                                aspectRatio={[6, 9]}
-                                source={publication.data.image}
-                                width={600}
-                            />
-                        ) : (
-                            <img
-                                alt=""
-                                class="fallback-img"
-                                src="/images/yarshater-placeholder-portrait.webp"
-                                width={600}
-                            />
-                        )
-                    }
+                    {publication.data.image ? (
+                        <SanityImage
+                            alt={publication.data.title}
+                            aspectRatio={[6, 9]}
+                            source={publication.data.image}
+                            width={600}
+                        />
+                    ) : (
+                        <img
+                            alt=""
+                            class="fallback-img"
+                            src="/images/yarshater-placeholder-portrait.webp"
+                            width={600}
+                        />
+                    )}
                     <div class="details">
                         <div class="small-title">Publication Details</div>
                         <dl>
-                            <dt><strong>Date</strong></dt>
+                            <dt>
+                                <strong>Date</strong>
+                            </dt>
                             <dd>{publication.data.date}</dd>
                             {publication.data.publisher && (
-                                <dt><strong>Publisher</strong></dt>
-                                <dd>{publication.data.publisher}</dd>
+                                <>
+                                    <dt>
+                                        <strong>Publisher</strong>
+                                    </dt>
+                                    <dd>{publication.data.publisher}</dd>
+                                </>
                             )}
                             {publication.data.isbn && (
-                                <dt><strong>ISBN</strong></dt>
-                                <dd>{publication.data.isbn}</dd>
+                                <>
+                                    <dt>
+                                        <strong>ISBN</strong>
+                                    </dt>
+                                    <dd>{publication.data.isbn}</dd>
+                                </>
                             )}
                             {publication.data.categories.length > 0 && (
-                                <dt><strong>Series</strong></dt>
-                                <dd>{publication.data.categories[0].title}</dd>
+                                <>
+                                    <dt>
+                                        <strong>Series</strong>
+                                    </dt>
+                                    <dd>
+                                        {publication.data.categories[0].title}
+                                    </dd>
+                                </>
                             )}
                             {publication.data.additionalDetails && (
-                                <dt><strong>Note</strong></dt>
-                                <dd>{publication.data.additionalDetails}</dd>
+                                <>
+                                    <dt>
+                                        <strong>Note</strong>
+                                    </dt>
+                                    <dd>
+                                        {publication.data.additionalDetails}
+                                    </dd>
+                                </>
                             )}
                             {publication.data.citation && (
-                                <dt><strong>Citation</strong></dt>
-                                <dd>{publication.data.citation}</dd>
+                                <>
+                                    <dt>
+                                        <strong>Citation</strong>
+                                    </dt>
+                                    <dd>{publication.data.citation}</dd>
+                                </>
                             )}
                         </dl>
                     </div>
@@ -100,11 +135,9 @@ const pageNav = [
             <div class="main-panel">
                 <header>
                     <h1>{publication.data.title}</h1>
-                    {
-                        publication.data.subtitle && (
-                            <p class="subtitle">{publication.data.subtitle}</p>
-                        )
-                    }
+                    {publication.data.subtitle && (
+                        <p class="subtitle">{publication.data.subtitle}</p>
+                    )}
                     <div class="authors">
                         {publication.data.authors.map((author) => (
                             <span>{author.name}</span>
@@ -116,49 +149,64 @@ const pageNav = [
                         <a href={`#${item.slug}`}>{item.title}</a>
                     ))}
                 </nav>
-                {
-                    publication.data.overview && 
+                {publication.data.overview &&
                     publication.data.overview.blocks && (
-                            <section class="overview-section">
-                                <h2 id="overview">Overview</h2>
-                                <div class="rich-text | flow">
-                                    <RichTextBlocks
-                                        blocks={publication.data.overview.blocks}
-                                    />
-                                </div>
-                            </section>
-                        )
-                }
-                {publication.data.pdf && (
-                    <section class="pdf-section" data-publication-title={publication.data.title} data-publication-url={publication.data.pdf.url}>
+                        <section class="overview-section">
+                            <h2 id="overview">Overview</h2>
+                            <div class="rich-text | flow">
+                                <RichTextBlocks
+                                    blocks={publication.data.overview.blocks}
+                                />
+                            </div>
+                        </section>
+                    )}
+                {publication.data.pdfLink && (
+                    <section
+                        class="pdf-section"
+                        data-publication-title={publication.data.title}
+                        data-publication-url={publication.data.pdfLink}
+                    >
                         <h2 id="pdf">View Publication</h2>
                         <div class="pdf-window" id="pdf-view"></div>
-                        <a class="download-button button-link with-icon" data-style="primary" href={`${publication.data.pdf.url}`} target="_blank">
-                            <svg height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M18 15V18H6V15H4V18C4 19.1 4.9 20 6 20H18C19.1 20 20 19.1 20 18V15H18ZM17 11L15.59 9.59L13 12.17V4H11V12.17L8.41 9.59L7 11L12 16L17 11Z" />
+                        <a
+                            class="download-button button-link with-icon"
+                            data-style="primary"
+                            href={`${publication.data.pdfLink}`}
+                            target="_blank"
+                        >
+                            <svg
+                                height="24"
+                                viewBox="0 0 24 24"
+                                width="24"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path d="M18 15V18H6V15H4V18C4 19.1 4.9 20 6 20H18C19.1 20 20 19.1 20 18V15H18ZM17 11L15.59 9.59L13 12.17V4H11V12.17L8.41 9.59L7 11L12 16L17 11Z" />
                             </svg>
-                            Download PDF ({formatBytes(publication.data.pdf.size)})
+                            Download PDF{' '}
+                            {pdfSize > 0 && (
+                                <span>({formatBytes(pdfSize)})</span>
+                            )}
                         </a>
                     </section>
                 )}
                 {publication.data.authorBio && (
-                        <section class="author-section">
-                            <h2 id="author">About the Author</h2>
-                            <div class="rich-text | flow">
-                                <RichTextBlocks blocks={publication.data.authorBio} />
-                            </div>
-                        </section>
-                    )
-                }
+                    <section class="author-section">
+                        <h2 id="author">About the Author</h2>
+                        <div class="rich-text | flow">
+                            <RichTextBlocks
+                                blocks={publication.data.authorBio}
+                            />
+                        </div>
+                    </section>
+                )}
                 {publication.data.sources && (
-                        <section class="sources-section">
-                            <h2 id="sources">Sources, Links & Further Readings</h2>
-                            <div class="rich-text | flow">
-                                <RichTextBlocks blocks={publication.data.sources} />
-                            </div>
-                        </section>
-                    )
-                }
+                    <section class="sources-section">
+                        <h2 id="sources">Sources, Links & Further Readings</h2>
+                        <div class="rich-text | flow">
+                            <RichTextBlocks blocks={publication.data.sources} />
+                        </div>
+                    </section>
+                )}
             </div>
         </div>
     </div>
@@ -250,7 +298,7 @@ const pageNav = [
             padding-inline-start: 1rem;
         }
     }
-    
+
     .pdf-window {
         margin-block-start: var(--space-l);
         height: 70dvh;
@@ -262,7 +310,12 @@ const pageNav = [
         margin-block-start: var(--space-l);
     }
 
-    :global(.page[data-template="publicationsShow"] .author-section .rich-text blockquote) {
+    :global(
+        .page[data-template='publicationsShow']
+            .author-section
+            .rich-text
+            blockquote
+    ) {
         font-family: inherit;
         font-style: normal;
         font-size: var(--step-0);
@@ -275,8 +328,13 @@ const pageNav = [
         border-inline-start: 1px solid var(--ucla-primary-blue);
     }
 
-    :global(.page[data-template="publicationsShow"] .author-section .rich-text blockquote::before) {
-        content: "";
+    :global(
+        .page[data-template='publicationsShow']
+            .author-section
+            .rich-text
+            blockquote::before
+    ) {
+        content: '';
         display: none;
     }
 
@@ -294,31 +352,34 @@ const pageNav = [
 <script is:inline>
     document.addEventListener('adobe_dc_view_sdk.ready', () => {
         const adobeClientID = '45824f6b17cc43379873f3d7879c21d5';
-        const publication = document.querySelector(".pdf-section");
+        const publication = document.querySelector('.pdf-section');
         const title = publication.dataset.publicationTitle;
         const url = publication.dataset.publicationUrl;
 
         const adobeViewer = new AdobeDC.View({
             clientId: adobeClientID,
-            divId: 'pdf-view'
+            divId: 'pdf-view',
         });
-        adobeViewer.previewFile({
-            content: {
-                location: {
-                    url: url
-                }
+        adobeViewer.previewFile(
+            {
+                content: {
+                    location: {
+                        url: url,
+                    },
+                },
+                metaData: {
+                    fileName: title,
+                    hasReadOnlyAccess: true,
+                },
             },
-            metaData: {
-                fileName: title,
-                hasReadOnlyAccess: true
+            {
+                embedMode: 'FULL_WINDOW',
+                focusOnRendering: false,
+                showAnnotationTools: false,
+                showFullScreen: true,
+                showDownloadPDF: true,
+                defaultViewMode: 'FIT_PAGE',
             },
-        }, {
-            embedMode: 'FULL_WINDOW',
-            focusOnRendering: false,
-            showAnnotationTools: false,
-            showFullScreen: true,
-            showDownloadPDF: true,
-            defaultViewMode: 'FIT_PAGE'
-        })
-    })
+        );
+    });
 </script>

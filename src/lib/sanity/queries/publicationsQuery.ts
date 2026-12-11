@@ -21,13 +21,7 @@ export const PUBLICATIONS_QUERY = groq`*[_type == "publication" && $workspaceID 
     isbn,
     "additionalDetails": publicationDetails,
     citation,
-    "pdf": publicationPDF.asset->{
-        _id,
-        assetId,
-        mimeType,
-        size,
-        url
-    },
+    pdfLink,
     "image": featuredImage {
         asset->
     },
