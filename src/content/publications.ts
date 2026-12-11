@@ -33,15 +33,7 @@ export const publications = defineCollection({
         isbn: z.string().nullish(),
         additionalDetails: z.string().nullish(),
         citation: z.string().nullish(),
-        pdf: z
-            .object({
-                _id: z.string(),
-                assetId: z.string(),
-                mimeType: z.string(),
-                size: z.number(),
-                url: z.url(),
-            })
-            .nullish(),
+        pdfLink: z.string().nullish(),
         image: z
             .object({
                 asset: z.any(),
