@@ -22,6 +22,7 @@ interface Props {
         | 'organization'
         | 'page'
         | 'person'
+        | 'podcast'
         | 'post'
         | 'publication'
         | 'video'; // the resource type for constructing pagefind index filters
@@ -44,9 +45,11 @@ const {
         data-filterType={filterType}
         data-id={id}
         data-pagefind-body
-        data-pagefind-filter={filterType == 'page'
-            ? `type:page`
-            : `type[data-filterType], type:page`}
+        data-pagefind-filter={
+            filterType == 'page'
+                ? `type:page`
+                : `type[data-filterType], type:page`
+        }
         data-template={template}
         id="main-content"
         tabindex="-1"

@@ -24,6 +24,7 @@ const journals = await getCollection('journals');
 const journalVolumes = await getCollection('journalVolumes');
 const organizations = await getCollection('organizations');
 const people = await getCollection('people');
+const podcastFeed = await getCollection('podcast');
 const publications = await getCollection('publications');
 const posts = await getCollection('posts');
 const postCategories = await getCollection('postCategories');
@@ -108,6 +109,13 @@ for (let i = 0; i < urlParts.length; i++) {
             case 'publications':
                 breadcrumb.title = publications.find(
                     ({ data }) => data.slug == currentHref,
+                )?.data.title;
+                break;
+            case 'podcast':
+                breadcrumb.title = podcastFeed.find(
+                    ({ data }) =>
+                        `/media/podcast/${v.slugify(data.title)}` ==
+                        currentHref,
                 )?.data.title;
                 break;
             case 'posts':
