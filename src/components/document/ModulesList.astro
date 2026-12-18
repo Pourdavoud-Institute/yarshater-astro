@@ -9,6 +9,7 @@ import EventsPreviewList from '@components/modules/EventsPreviewList.astro';
 import Gallery from '@components/modules/Gallery.astro';
 import OrganizationsList from '@components/modules/OrganizationsList.astro';
 import PeopleList from '@components/modules/PeopleList.astro';
+import PodcastFeed from '@components/modules/PodcastFeed.astro';
 import PostsList from '@components/modules/PostsList.astro';
 import PublicationsList from '@components/modules/PublicationsList.astro';
 import RelatedLinks from '@components/modules/RelatedLinks.astro';
@@ -24,40 +25,40 @@ const { modules } = Astro.props;
 ---
 
 <div class="sections | section-spacing-top" id="sections">
-    {
-        modules.map((module) => {
-            switch (module._type) {
-                case 'calloutText':
-                    return <CalloutText module={module} />;
-                case 'cardList':
-                    return <CardList module={module} />;
-                case 'collectionList':
-                    return <CollectionList module={module} />;
-                case 'disclosureSet':
-                    return <DisclosureSet module={module} />;
-                case 'columnsGroup':
-                    return <ColumnsGroup module={module} />;
-                case 'eventsPreviewList':
-                    return <EventsPreviewList module={module} />;
-                case 'featuredElement':
-                    return <TextImageDiptych module={module} />;
-                case 'gallery':
-                    return <Gallery module={module} />;
-                case 'organizationsList':
-                    return <OrganizationsList module={module} />;
-                case 'peopleList':
-                    return <PeopleList module={module} />;
-                case 'postsList':
-                    return <PostsList module={module} />;
-                case 'publicationsList':
-                    return <PublicationsList module={module} />;
-                case 'relatedLinks':
-                    return <RelatedLinks module={module} />;
-                case 'richText':
-                    return <RichText contained={true} module={module} />;
-                case 'twoColumnText':
-                    return <TwoColumnText module={module} />;
-            }
-        })
-    }
+    {modules.map((module) => {
+        switch (module._type) {
+            case 'calloutText':
+                return <CalloutText module={module} />;
+            case 'cardList':
+                return <CardList module={module} />;
+            case 'collectionList':
+                return <CollectionList module={module} />;
+            case 'disclosureSet':
+                return <DisclosureSet module={module} />;
+            case 'columnsGroup':
+                return <ColumnsGroup module={module} />;
+            case 'eventsPreviewList':
+                return <EventsPreviewList module={module} />;
+            case 'featuredElement':
+                return <TextImageDiptych module={module} />;
+            case 'gallery':
+                return <Gallery module={module} />;
+            case 'organizationsList':
+                return <OrganizationsList module={module} />;
+            case 'peopleList':
+                return <PeopleList module={module} />;
+            case 'podcastFeed':
+                return <PodcastFeed module={module} />;
+            case 'postsList':
+                return <PostsList module={module} />;
+            case 'publicationsList':
+                return <PublicationsList module={module} />;
+            case 'relatedLinks':
+                return <RelatedLinks module={module} />;
+            case 'richText':
+                return <RichText contained={true} module={module} />;
+            case 'twoColumnText':
+                return <TwoColumnText module={module} />;
+        }
+    })}
 </div>

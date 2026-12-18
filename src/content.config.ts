@@ -6,6 +6,7 @@ import { navigation } from '@content/navigation';
 import { organizations } from '@content/organizations';
 import { pages } from '@content/pages';
 import { people } from '@content/people';
+import { podcast } from '@content/podcast';
 import { posts } from '@content/posts';
 import { works } from '@content/works';
 import { publications } from '@content/publications';
@@ -26,6 +27,7 @@ export const collections = {
     organizations,
     pages,
     people,
+    podcast,
     posts,
     postCategories,
     publications,
